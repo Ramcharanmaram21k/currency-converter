@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Million/Billion to Crores Converter</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: #fff;
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #1a1a2e;
+            margin-bottom: 30px;
+            font-size: 1.5rem;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+        }
+
+        input[type="number"] {
+            flex: 1;
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        input[type="number"]:focus {
+            border-color: #4a90d9;
+        }
+
+        select {
+            padding: 14px 18px;
+            font-size: 1.1rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            background: #fff;
+            cursor: pointer;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        select:focus {
+            border-color: #4a90d9;
+        }
+
+        .result-box {
+            background: linear-gradient(135deg, #4a90d9 0%, #357abd 100%);
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .rate-info {
+            background: #f0f7ff;
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 0.9rem;
+            color: #357abd;
+            border: 1px solid #d0e4f7;
+        }
+
+        .rate-info.error {
+            background: #fff0f0;
+            color: #d32f2f;
+            border-color: #ffcdd2;
+        }
+
+        .rate-info.success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-color: #c8e6c9;
+        }
+
+        .refresh-section {
+            margin-top: 20px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #refresh-rate {
+            background: #f5f5f5;
+            border: 1px solid #ddd;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+        }
+
+         .refresh-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 16px;
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .refresh-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .refresh-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .refresh-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .refresh-btn.loading svg {
+            animation: spin 1s linear infinite;
+        }
+
+        #refresh-rate:hover {
+            background: #e8e8e8;
+        }
+
+        #refresh-rate:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        #last-updated {
+            font-size: 0.75rem;
+            color: #888;
+        }
+
+        .result-label {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            margin-bottom: 8px;
+        }
+
+        .result-value {
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .placeholder {
+            color: rgba(255, 255, 255, 0.6);
+            font-style: italic;
+        }
+
+        /* Remove number input arrows */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        /* Mobile Responsive Styles */
+        @media screen and (max-width: 480px) {
+            body {
+                padding: 16px;
+                align-items: flex-start;
+                padding-top: 40px;
+            }
+
+            .container {
+                padding: 24px 20px;
+                border-radius: 12px;
+            }
+
+            h1 {
+                font-size: 1.15rem;
+                margin-bottom: 20px;
+            }
+
+            .rate-info {
+                padding: 10px 14px;
+                font-size: 0.85rem;
+                margin-bottom: 16px;
+            }
+
+            .input-group {
+                flex-direction: column;
+                gap: 12px;
+                margin-bottom: 24px;
+            }
+
+            input[type="number"] {
+                width: 100%;
+                padding: 16px;
+                font-size: 1.1rem;
+                border-radius: 10px;
+            }
+
+            select {
+                width: 100%;
+                padding: 16px;
+                font-size: 1.1rem;
+                border-radius: 10px;
+            }
+
+            .result-box {
+                padding: 20px;
+                border-radius: 10px;
+                min-height: 90px;
+            }
+
+            .result-label {
+                font-size: 0.85rem;
+            }
+
+            .result-value {
+                font-size: 1.2rem;
+            }
+
+            .refresh-section {
+                margin-top: 16px;
+            }
+
+            #refresh-rate {
+                padding: 12px 20px;
+                font-size: 0.85rem;
+            }
+        }
+
+        /* Small phones */
+        @media screen and (max-width: 360px) {
+            body {
+                padding: 12px;
+                padding-top: 24px;
+            }
+
+            .container {
+                padding: 20px 16px;
+            }
+
+            h1 {
+                font-size: 1.1rem;
+                margin-bottom: 20px;
+            }
+
+            input[type="number"],
+            select {
+                padding: 14px;
+                font-size: 1rem;
+            }
+
+            .result-value {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Tablet */
+        @media screen and (min-width: 481px) and (max-width: 768px) {
+            .container {
+                max-width: 450px;
+                padding: 35px;
+            }
+
+            .input-group {
+                gap: 10px;
+            }
+        }
+
+        /* Landscape mobile */
+        @media screen and (max-height: 500px) and (orientation: landscape) {
+            body {
+                padding: 12px;
+                align-items: center;
+            }
+
+            .container {
+                padding: 20px 24px;
+            }
+
+            h1 {
+                margin-bottom: 16px;
+                font-size: 1.2rem;
+            }
+
+            .input-group {
+                flex-direction: row;
+                margin-bottom: 16px;
+            }
+
+            input[type="number"],
+            select {
+                padding: 12px;
+            }
+
+            .result-box {
+                padding: 16px;
+                min-height: 70px;
+            }
+        }
+
+        /* Touch-friendly tap targets */
+        @media (hover: none) and (pointer: coarse) {
+            input[type="number"],
+            select {
+                min-height: 48px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>💱 USD Million/Billion → INR Crores</h1>
+        
+        <div class="rate-info">
+            <span id="rate-status">Fetching live rate...</span>
+        </div>
+        
+        <div class="input-group">
+            <input type="number" id="amount" placeholder="Enter USD amount" min="0" step="any">
+            <select id="unit">
+                <option value="million">Million</option>
+                <option value="billion">Billion</option>
+            </select>
+        </div>
+        
+        <div class="result-box">
+            <div class="result-label">In Indian Rupees (Crores)</div>
+            <div class="result-value" id="result">
+                <span class="placeholder">Enter a value above</span>
+            </div>
+        </div>
+        
+        <div class="refresh-section">
+            <button style="color:black" class="refresh-btn" id="refresh-rate" onclick="fetchExchangeRate()">
+                 <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+
+                Refresh Rate</button>
+            <span id="last-updated"></span>
+        </div>
+    </div>
+
+    <script>
+        // Live exchange rate
+        let exchangeRate = null;
+        const FALLBACK_RATE = 83.5; // Fallback if API fails
+
+        // Fetch live USD to INR rate
+        async function fetchExchangeRate() {
+            const statusEl = document.getElementById('rate-status');
+            const refreshBtn = document.getElementById('refresh-rate');
+            const lastUpdatedEl = document.getElementById('last-updated');
+            
+            statusEl.textContent = 'Fetching live rate...';
+            statusEl.parentElement.className = 'rate-info';
+            refreshBtn.disabled = true;
+
+            try {
+                // Using free API (no key required)
+                const response = await fetch('https://api.exchangerate-api.com/v4/latest/USD');
+                const data = await response.json();
+                
+                exchangeRate = data.rates.INR;
+                statusEl.textContent = `Live Rate: 1 USD = ₹${exchangeRate.toFixed(2)}`;
+                statusEl.parentElement.className = 'rate-info success';
+                lastUpdatedEl.textContent = `Updated: ${new Date().toLocaleTimeString()}`;
+                
+                convert(); // Recalculate with new rate
+            } catch (error) {
+                console.error('Failed to fetch rate:', error);
+                exchangeRate = FALLBACK_RATE;
+                statusEl.textContent = `Using fallback rate: 1 USD = ₹${FALLBACK_RATE} (API unavailable)`;
+                statusEl.parentElement.className = 'rate-info error';
+                lastUpdatedEl.textContent = 'Could not fetch live rate';
+            }
+            
+            refreshBtn.disabled = false;
+        }
+
+        // Number to words conversion (Indian system)
+        const ones = ['', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine',
+                      'Ten', 'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen',
+                      'Seventeen', 'Eighteen', 'Nineteen'];
+        const tens = ['', '', 'Twenty', 'Thirty', 'Forty', 'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'];
+
+        function convertToWords(num) {
+            if (num === 0) return 'Zero';
+            if (num < 0) return 'Negative ' + convertToWords(Math.abs(num));
+
+            let words = '';
+
+            // Crores (1,00,00,000)
+            if (num >= 10000000) {
+                words += convertToWords(Math.floor(num / 10000000)) + ' Crore ';
+                num %= 10000000;
+            }
+
+            // Lakhs (1,00,000)
+            if (num >= 100000) {
+                words += convertToWords(Math.floor(num / 100000)) + ' Lakh ';
+                num %= 100000;
+            }
+
+            // Thousands
+            if (num >= 1000) {
+                words += convertToWords(Math.floor(num / 1000)) + ' Thousand ';
+                num %= 1000;
+            }
+
+            // Hundreds
+            if (num >= 100) {
+                words += ones[Math.floor(num / 100)] + ' Hundred ';
+                num %= 100;
+            }
+
+            // Tens and ones
+            if (num > 0) {
+                if (num < 20) {
+                    words += ones[num];
+                } else {
+                    words += tens[Math.floor(num / 10)];
+                    if (num % 10 > 0) {
+                        words += ' ' + ones[num % 10];
+                    }
+                }
+            }
+
+            return words.trim();
+        }
+
+        function formatCroresInWords(crores) {
+            if (crores === 0) return 'Zero Crores';
+            
+            // Handle values less than 1 crore (show in lakhs)
+            if (crores < 1 && crores > 0) {
+                const lakhs = crores * 100;
+                if (lakhs >= 1) {
+                    const roundedLakhs = Math.round(lakhs * 100) / 100;
+                    if (roundedLakhs === Math.floor(roundedLakhs)) {
+                        return convertToWords(Math.floor(roundedLakhs)) + ' Lakh' + (Math.floor(roundedLakhs) !== 1 ? 's' : '');
+                    }
+                    const intPart = Math.floor(roundedLakhs);
+                    const decPart = Math.round((roundedLakhs - intPart) * 100);
+                    if (intPart > 0 && decPart > 0) {
+                        return convertToWords(intPart) + ' Lakh' + (intPart !== 1 ? 's' : '') + ' ' + convertToWords(decPart) + ' Thousand';
+                    }
+                    return convertToWords(intPart) + ' Lakh' + (intPart !== 1 ? 's' : '');
+                }
+                const thousands = crores * 10000;
+                return convertToWords(Math.round(thousands)) + ' Thousand';
+            }
+
+            // Round to 2 decimal places
+            const roundedCrores = Math.round(crores * 100) / 100;
+
+            // Whole number
+            if (roundedCrores === Math.floor(roundedCrores)) {
+                const whole = Math.floor(roundedCrores);
+                return convertToWords(whole) + ' Crore' + (whole !== 1 ? 's' : '');
+            }
+
+            // Decimal crores - convert to crores and lakhs
+            const intPart = Math.floor(roundedCrores);
+            const decimalPart = Math.round((roundedCrores - intPart) * 100);
+            const lakhs = decimalPart;
+            
+            if (intPart > 0) {
+                let result = convertToWords(intPart) + ' Crore' + (intPart !== 1 ? 's' : '');
+                if (lakhs > 0) {
+                    result += ' ' + convertToWords(lakhs) + ' Lakh' + (lakhs !== 1 ? 's' : '');
+                }
+                return result;
+            }
+            
+            return convertToWords(lakhs) + ' Lakh' + (lakhs !== 1 ? 's' : '');
+        }
+
+        function convert() {
+            const amount = parseFloat(document.getElementById('amount').value);
+            const unit = document.getElementById('unit').value;
+            const resultEl = document.getElementById('result');
+
+            if (!exchangeRate) {
+                resultEl.innerHTML = '<span class="placeholder">Waiting for exchange rate...</span>';
+                return;
+            }
+
+            if (isNaN(amount) || amount === '') {
+                resultEl.innerHTML = '<span class="placeholder">Enter a value above</span>';
+                return;
+            }
+
+            if (amount < 0) {
+                resultEl.innerHTML = '<span class="placeholder">Please enter a positive number</span>';
+                return;
+            }
+
+            // Convert USD to INR first
+            let usdAmount;
+            if (unit === 'million') {
+                usdAmount = amount * 1000000; // 1 Million = 1,000,000
+            } else {
+                usdAmount = amount * 1000000000; // 1 Billion = 1,000,000,000
+            }
+
+            // Convert to INR
+            const inrAmount = usdAmount * exchangeRate;
+
+            // Convert to Crores (1 Crore = 10,000,000)
+            const crores = inrAmount / 10000000;
+
+            resultEl.textContent = formatCroresInWords(crores);
+        }
+
+        // Event listeners
+        document.getElementById('amount').addEventListener('input', convert);
+        document.getElementById('unit').addEventListener('change', convert);
+
+        // Allow only numbers and decimal point
+        document.getElementById('amount').addEventListener('keypress', function(e) {
+            if (!/[\d.]/.test(e.key) && e.key !== 'Backspace') {
+                e.preventDefault();
+            }
+        });
+
+        // Fetch rate on page load
+        fetchExchangeRate();
+    </script>
+</body>
+</html>
